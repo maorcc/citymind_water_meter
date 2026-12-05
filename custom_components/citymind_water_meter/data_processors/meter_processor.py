@@ -82,16 +82,19 @@ class MeterProcessor(BaseProcessor):
 
         unique_id = self._get_device_info_unique_id(device.meter_id)
 
+        # Passed only when known, so an existing link is never cleared.
+        via = (
+            {"via_device_id": self._account_device_id}
+            if self._account_device_id
+            else {}
+        )
+
         device_info = DeviceInfo(
             identifiers={(DEFAULT_NAME, unique_id)},
             name=device_name,
             model=str(self.processor_type).capitalize(),
             manufacturer=device.address,
-            via_device=(
-                (DEFAULT_NAME, self._account_device_id)
-                if self._account_device_id
-                else None
-            ),
+            **via,
         )
 
         return device_info

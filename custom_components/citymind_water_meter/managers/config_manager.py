@@ -176,7 +176,7 @@ class ConfigManager:
     ) -> str:
         entity_key = entity_description.key
 
-        device_name = device_info.get("name")
+        device_name = device_info.name
         platform = entity_description.platform
 
         translated_name = self.get_translation(
