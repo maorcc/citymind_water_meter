@@ -65,6 +65,7 @@ def _async_get_diagnostics(
             hass,
             device.identifiers,
             device_data,
+            entry.entry_id,
         )
 
     else:
@@ -88,6 +89,7 @@ def _async_get_diagnostics(
                         EntityType.METER, item.get("meter_id")
                     ),
                     item,
+                    entry.entry_id,
                 )
                 for item in meter_data
             ],
@@ -95,6 +97,7 @@ def _async_get_diagnostics(
                 hass,
                 coordinator.get_device_identifiers(EntityType.ACCOUNT),
                 account_data,
+                entry.entry_id,
             ),
         )
 
@@ -103,13 +106,15 @@ def _async_get_diagnostics(
 
 @callback
 def _async_device_as_dict(
-    hass: HomeAssistant, identifiers, additional_data: dict
+    hass: HomeAssistant, identifiers, additional_data: dict, entry_id: str
 ) -> dict[str, Any]:
     """Represent an EdgeOS based device as a dictionary."""
     device_registry = dr.async_get(hass)
     entity_registry = er.async_get(hass)
 
-    ha_device = device_registry.async_get_device(identifiers=identifiers)
+    ha_device = device_registry.async_get_device_by_identifier(
+        next(iter(identifiers)), entry_id
+    )
     data = {}
 
     if ha_device:

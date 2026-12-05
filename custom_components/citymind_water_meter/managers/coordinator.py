@@ -247,10 +247,14 @@ class Coordinator(DataUpdateCoordinator):
 
             account = self._account_processor.get()
             account_device = self._account_processor.get_device_info()
-            account_identifiers = account_device.get("identifiers")
-            # Extract the device identifier from the identifiers set
+            # The meter links to the account by device registry id, so the
+            # account device has to exist before the meters are discovered.
             account_device_id = (
-                list(account_identifiers)[0][1] if account_identifiers else None
+                async_get_device_registry(self.hass)
+                .async_get_or_create(
+                    config_entry_id=self._config_manager.entry_id, **account_device.as_dict()
+                )
+                .id
             )
 
             self._on_account_discovered()
@@ -376,7 +380,7 @@ class Coordinator(DataUpdateCoordinator):
         else:
             device_info = self._account_processor.get_device_info()
 
-        identifiers = device_info.get("identifiers")
+        identifiers = device_info.identifiers
 
         return identifiers
 
